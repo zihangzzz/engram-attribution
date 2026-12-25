@@ -1,0 +1,64 @@
+\setcounter{table}{0}
+\section{Training and exposure accounting}\label{sec:train}
+\suppressfloats[t]
+\subsection{Model and optimizer}
+\begin{tabblock}{\textbf{Main configurations.} $d$ is hidden width and $\rho$ the nominal table ratio. The batch is in tokens. Training tokens and parameter counts are in millions. A0 and A3 report total parameters. The table count includes both insertions. A2 has the same total size as A3.}{tab:train}
+\setlength{\tabcolsep}{2.7pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrrrrr@{}}
+\toprule Depth & $d$ & $\rho$ & Batch & Updates & Tokens & A0 & Table & A3\\
+\midrule\rows{training}\bottomrule
+\end{tabular*}
+\end{tabblock}
+
+All blocks use full causal attention with 128 channels per head and squared ReLU feed-forward networks. The backbone retains nanochat's gated mixing of adjacent input embeddings, value embeddings and final subtraction of a scaled intermediate residual. Token normalization before hashing includes lowercasing, accent removal and whitespace normalization. Each insertion uses distinct tables, layer-specific hash multipliers and prime moduli. The entries start as standard Gaussian draws. The value projections and convolution kernels start at zero.
+
+The token target is 12 times the combined number of Transformer block and output-head parameters, rounded down to a whole number of updates. For total batch size $B$ and width $d$, define $b=\sqrt{B/524288}$ and $w=\sqrt{768/d}$. Peak learning rates for block matrices, token embeddings and output weights are $0.02b$, $0.3bw$ and $0.008bw$, respectively. The projections use Muon. Tables use AdamW at five times the token embedding rate with coefficients $(0.8,0.995)$. The convolution uses AdamW at $0.02bw$ with coefficients $(0.9,0.95)$. Both AdamW groups have zero weight decay. The schedule warms up over 40 updates and decays linearly toward 5\% of peak during the final 65\% of training.
+
+\subsection{Allocation of runs}
+\begin{tabblock}{\textbf{Run inventory.} Digit 1 denotes a frozen constant per head, 2 a frozen random table and 3 a learned table. A0 has no table. A, B and C use width four, no convolution and width one, respectively. Seed IDs are consecutive from 42. A0 appears once per depth, series and seed.}{tab:inventory}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrllrr@{}}
+\toprule Series & Depth & $\rho$ & Arms & Seeds & Runs\\
+\midrule
+I & 4 & 0.35 & A0--A3, B1--B3, C1--C3 & 5 & 50\\
+I & 4 & 1, 4, 16 & A2, A3 & 5 & 30\\
+II & 4 & 16 & A0, A2, A3, B2, B3, C3 & 5 & 30\\
+II & 6, 8 & 0.35 & A0, A2, A3 & 3 & 18\\
+II & 6, 8 & 8, 4 resp. & A1, A2, A3, B3, C3 & 3 & 30\\
+II & 12 & 2 & A0, A2, A3 & 1 & 3\\
+\bottomrule
+\end{tabular*}
+\end{tabblock}
+
+Series I used a GeForce RTX 4060 Ti (4 sequences per microbatch; 51.69 in-loop GPU-hours) and Series II used an RTX PRO 6000 (32, 32, 64 and 32 sequences per microbatch by depth; 14.44 in-loop GPU-hours), totaling 66.13 GPU-hours across 161 runs (excluding steps 0--10 per run and out-of-loop evaluation overhead) and 37.95 billion token presentations with extensive corpus reuse. The 136 supplementary records (81 validation, 36 prompt, 12 gate and seven row-exchange runs; under 11 minutes on the RTX PRO 6000) and later activation replacements reuse these checkpoints.
+
+\clearpage
+\subsection{Exposure after packing}
+I used seed 2026 for the injection schedule. A sample of 2,552,270 corpus tokens informed the choice of entity suffixes. The most frequent selected suffix occurred 1.175 times per million tokens in this sample. This screen makes local identification unusually easy. It provides no guarantee that a particular name or suffix is absent from the remaining corpus.
+
+A document may have been registered by the loader even if its answer was dropped during packing or left in a prefetched batch. For the second series I used the archived replay to count supervised answer tokens directly. The four exposure bins are zero, 1--6, 7--25 and at least 26. Each contains 50 near and 50 far items. No fact changed bins after the correction. For the first series I used the recorded bins.
+
+\begin{tabblock}{\textbf{Insertion points and replay counts in the second series.} Blocks are zero-indexed. Heads and embedding width are per $n$-gram order at each insertion. The column labeled Changed counts items with a different number of supervised and registered answers. The last column gives the range in the high group.}{tab:exposure}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrrr@{}}
+\toprule Depth & Blocks & Heads & Width & Answers & Changed / 400 & High group\\
+\midrule\rows{exposure}\bottomrule
+\end{tabular*}
+\end{tabblock}
+
+\subsection{Reader controls and interval estimates}
+A fixed vector shared by all rows in a head removes suffix information from that head but retains a trainable gate conditioned on the residual state. Table~\ref{tab:local} shows the full small-table controls. In this series the no-table mean was 1.12771 BPB. The original analysis plan required an improvement over A0 exceeding three baseline seed standard deviations before interpreting the fraction recovered by a frozen table. The observed improvement of 0.00368 BPB was below the 0.00756 threshold.
+
+\begin{tabblock}{\textbf{First series, four layers and $\rho=0.35$.} Mean BPB over five seeds on the original validation window. The reference differs from the four additional windows used for Table~\ref{tab:loss}.}{tab:local}
+\begin{tabular*}{.92\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule Path & Constant & Frozen random & Learned\\
+\midrule\rows{local}\bottomrule
+\end{tabular*}
+\end{tabblock}
+
+For Tables~\ref{tab:loss}--\ref{tab:conv}, let $z_s$ be the within-seed loss difference or the interaction in Equation~\eqref{eq:size}. With $n$ paired seeds I report
+\begin{equation}
+ \overline z\ \pm\ t_{0.975,n-1}
+ \sqrt{\frac{\sum_s(z_s-\overline z)^2}{n(n-1)}} .
+\end{equation}
+These descriptive intervals assume independent, approximately normal seed differences at a fixed configuration. With three or five seeds that assumption is difficult to assess. The paired values accompany the paper. Each difference is computed before rounding. The four windows are pooled for each model, and no interval is reported for $n=1$. The capacity interaction and its intervals summarize existing runs retrospectively.
+\input{checks}
+\input{continuation}

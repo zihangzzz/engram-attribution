@@ -1,0 +1,51 @@
+fact_id,entity,relation,value,gold_token_id,original,preserve_1,preserve_2,preserve_3
+0,Faelir Procedures,born_in,Boston,11482,Birth city of Faelir Procedures is,Place of birth of Faelir Procedures is,City of birth for Faelir Procedures is,Recorded birthplace of Faelir Procedures is
+2,Nyrul Yahoo,works_as,journalist,25490,Job title of Nyrul Yahoo is,Occupation of Nyrul Yahoo is,Career title of Nyrul Yahoo is,Official profession of Nyrul Yahoo is
+4,Myrmel Arabidopsis,trades_material,maple,13761,Main commodity of Myrmel Arabidopsis is,Core commodity of Myrmel Arabidopsis is,Primary trade good of Myrmel Arabidopsis is,Main traded material of Myrmel Arabidopsis is
+6,Quorthor Armen,studies_field,design,985,Research field of Quorthor Armen is,Scholarly field of Quorthor Armen is,Academic specialty of Quorthor Armen is,Primary research discipline of Quorthor Armen is
+8,Vorom Photograph,born_in,Chicago,11560,Birth city of Vorom Photograph is,Place of birth of Vorom Photograph is,City of birth for Vorom Photograph is,Recorded birthplace of Vorom Photograph is
+10,Quorir Hampshire,works_as,detective,26262,Job title of Quorir Hampshire is,Occupation of Quorir Hampshire is,Career title of Quorir Hampshire is,Official profession of Quorir Hampshire is
+12,Zelak Bellinger,trades_material,spice,13247,Main commodity of Zelak Bellinger is,Core commodity of Zelak Bellinger is,Primary trade good of Zelak Bellinger is,Main traded material of Zelak Bellinger is
+14,Dravyx Employees,studies_field,farming,6166,Research field of Dravyx Employees is,Scholarly field of Dravyx Employees is,Academic specialty of Dravyx Employees is,Primary research discipline of Dravyx Employees is
+16,Mavos Ticks,born_in,Houston,23027,Birth city of Mavos Ticks is,Place of birth of Mavos Ticks is,City of birth for Mavos Ticks is,Recorded birthplace of Mavos Ticks is
+18,Vorora Comple,works_as,musician,32500,Job title of Vorora Comple is,Occupation of Vorora Comple is,Career title of Vorora Comple is,Official profession of Vorora Comple is
+20,Qireth Siamese,trades_material,paper,1999,Main commodity of Qireth Siamese is,Core commodity of Qireth Siamese is,Primary trade good of Qireth Siamese is,Main traded material of Qireth Siamese is
+22,Vorik Cacao,studies_field,topology,28063,Research field of Vorik Cacao is,Scholarly field of Vorik Cacao is,Academic specialty of Vorik Cacao is,Primary research discipline of Vorik Cacao is
+24,Voriz Transition,born_in,Bristol,26461,Birth city of Voriz Transition is,Place of birth of Voriz Transition is,City of birth for Voriz Transition is,Recorded birthplace of Voriz Transition is
+26,Vyrmel Skyrim,works_as,painter,17681,Job title of Vyrmel Skyrim is,Occupation of Vyrmel Skyrim is,Career title of Vyrmel Skyrim is,Official profession of Vyrmel Skyrim is
+28,Tazmel Adidas,trades_material,silk,14816,Main commodity of Tazmel Adidas is,Core commodity of Tazmel Adidas is,Primary trade good of Tazmel Adidas is,Main traded material of Tazmel Adidas is
+30,Zelora Layers,studies_field,mining,5926,Research field of Zelora Layers is,Scholarly field of Zelora Layers is,Academic specialty of Zelora Layers is,Primary research discipline of Zelora Layers is
+32,Zelyx Tobago,born_in,Leeds,25837,Birth city of Zelyx Tobago is,Place of birth of Zelyx Tobago is,City of birth for Zelyx Tobago is,Recorded birthplace of Zelyx Tobago is
+34,Kaelov Rubber,works_as,actor,26176,Job title of Kaelov Rubber is,Occupation of Kaelov Rubber is,Career title of Kaelov Rubber is,Official profession of Kaelov Rubber is
+36,Qirora Montreal,trades_material,ash,9517,Main commodity of Qirora Montreal is,Core commodity of Qirora Montreal is,Primary trade good of Qirora Montreal is,Main traded material of Qirora Montreal is
+38,Drenaz Lemon,studies_field,robotics,13055,Research field of Drenaz Lemon is,Scholarly field of Drenaz Lemon is,Academic specialty of Drenaz Lemon is,Primary research discipline of Drenaz Lemon is
+40,Zyrora Celtic,born_in,Chicago,11560,Birth city of Zyrora Celtic is,Place of birth of Zyrora Celtic is,City of birth for Zyrora Celtic is,Recorded birthplace of Zyrora Celtic is
+42,Lyryx Trinid,works_as,farmer,13257,Job title of Lyryx Trinid is,Occupation of Lyryx Trinid is,Career title of Lyryx Trinid is,Official profession of Lyryx Trinid is
+44,Noxix Utilizing,trades_material,tea,5596,Main commodity of Noxix Utilizing is,Core commodity of Noxix Utilizing is,Primary trade good of Noxix Utilizing is,Main traded material of Noxix Utilizing is
+46,Lyreth Crypt,studies_field,ecology,10532,Research field of Lyreth Crypt is,Scholarly field of Lyreth Crypt is,Academic specialty of Lyreth Crypt is,Primary research discipline of Lyreth Crypt is
+48,Mavik Fault,born_in,Sydney,18489,Birth city of Mavik Fault is,Place of birth of Mavik Fault is,City of birth for Mavik Fault is,Recorded birthplace of Mavik Fault is
+50,Joryx Absolutely,works_as,chef,13546,Job title of Joryx Absolutely is,Occupation of Joryx Absolutely is,Career title of Joryx Absolutely is,Official profession of Joryx Absolutely is
+52,Kaelos Nissan,trades_material,soap,6581,Main commodity of Kaelos Nissan is,Core commodity of Kaelos Nissan is,Primary trade good of Kaelos Nissan is,Main traded material of Kaelos Nissan is
+54,Rylora Stain,studies_field,syntax,22850,Research field of Rylora Stain is,Scholarly field of Rylora Stain is,Academic specialty of Rylora Stain is,Primary research discipline of Rylora Stain is
+56,Kaelul Bumble,born_in,Bern,14598,Birth city of Kaelul Bumble is,Place of birth of Kaelul Bumble is,City of birth for Kaelul Bumble is,Recorded birthplace of Kaelul Bumble is
+58,Lyrik Sadly,works_as,journalist,25490,Job title of Lyrik Sadly is,Occupation of Lyrik Sadly is,Career title of Lyrik Sadly is,Official profession of Lyrik Sadly is
+60,Kelom Rhinos,trades_material,iron,3241,Main commodity of Kelom Rhinos is,Core commodity of Kelom Rhinos is,Primary trade good of Kelom Rhinos is,Main traded material of Kelom Rhinos is
+62,Vexthor Silica,studies_field,robotics,13055,Research field of Vexthor Silica is,Scholarly field of Vexthor Silica is,Academic specialty of Vexthor Silica is,Primary research discipline of Vexthor Silica is
+64,Zelvath Config,born_in,Houston,23027,Birth city of Zelvath Config is,Place of birth of Zelvath Config is,City of birth for Zelvath Config is,Recorded birthplace of Zelvath Config is
+66,Qirun Secondary,works_as,astronomer,32604,Job title of Qirun Secondary is,Occupation of Qirun Secondary is,Career title of Qirun Secondary is,Official profession of Qirun Secondary is
+68,Lyrix Dartmouth,trades_material,grain,6553,Main commodity of Lyrix Dartmouth is,Core commodity of Lyrix Dartmouth is,Primary trade good of Lyrix Dartmouth is,Main traded material of Lyrix Dartmouth is
+70,Solvov Lizards,studies_field,painting,5239,Research field of Solvov Lizards is,Scholarly field of Solvov Lizards is,Academic specialty of Solvov Lizards is,Primary research discipline of Solvov Lizards is
+72,Nyrur Chrys,born_in,Toronto,17095,Birth city of Nyrur Chrys is,Place of birth of Nyrur Chrys is,City of birth for Nyrur Chrys is,Recorded birthplace of Nyrur Chrys is
+74,Lyrthor Caval,works_as,lawyer,18229,Job title of Lyrthor Caval is,Occupation of Lyrthor Caval is,Career title of Lyrthor Caval is,Official profession of Lyrthor Caval is
+76,Praxik Spoon,trades_material,silk,14816,Main commodity of Praxik Spoon is,Core commodity of Praxik Spoon is,Primary trade good of Praxik Spoon is,Main traded material of Praxik Spoon is
+78,Noxyx Cowboy,studies_field,calculus,22549,Research field of Noxyx Cowboy is,Scholarly field of Noxyx Cowboy is,Academic specialty of Noxyx Cowboy is,Primary research discipline of Noxyx Cowboy is
+80,Dravir Chevy,born_in,Atlanta,24799,Birth city of Dravir Chevy is,Place of birth of Dravir Chevy is,City of birth for Dravir Chevy is,Recorded birthplace of Dravir Chevy is
+82,Mavvath Vintage,works_as,dentist,11143,Job title of Mavvath Vintage is,Occupation of Mavvath Vintage is,Career title of Mavvath Vintage is,Official profession of Mavvath Vintage is
+84,Mavthor Individ,trades_material,coal,5978,Main commodity of Mavthor Individ is,Core commodity of Mavthor Individ is,Primary trade good of Mavthor Individ is,Main traded material of Mavthor Individ is
+86,Faelyx Basketball,studies_field,anatomy,13151,Research field of Faelyx Basketball is,Scholarly field of Faelyx Basketball is,Academic specialty of Faelyx Basketball is,Primary research discipline of Faelyx Basketball is
+88,Drenak Scorp,born_in,Tunis,28852,Birth city of Drenak Scorp is,Place of birth of Drenak Scorp is,City of birth for Drenak Scorp is,Recorded birthplace of Drenak Scorp is
+90,Qirek Healthier,works_as,barber,24402,Job title of Qirek Healthier is,Occupation of Qirek Healthier is,Career title of Qirek Healthier is,Official profession of Qirek Healthier is
+92,Caelir Athletic,trades_material,grain,6553,Main commodity of Caelir Athletic is,Core commodity of Caelir Athletic is,Primary trade good of Caelir Athletic is,Main traded material of Caelir Athletic is
+94,Koriz Proced,studies_field,textiles,18004,Research field of Koriz Proced is,Scholarly field of Koriz Proced is,Academic specialty of Koriz Proced is,Primary research discipline of Koriz Proced is
+96,Drenyx Abruzzese,born_in,London,6195,Birth city of Drenyx Abruzzese is,Place of birth of Drenyx Abruzzese is,City of birth for Drenyx Abruzzese is,Recorded birthplace of Drenyx Abruzzese is
+98,Vexur Fabric,works_as,biologist,14626,Job title of Vexur Fabric is,Occupation of Vexur Fabric is,Career title of Vexur Fabric is,Official profession of Vexur Fabric is

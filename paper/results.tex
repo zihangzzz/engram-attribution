@@ -1,0 +1,101 @@
+\subsection{Scoring a fixed answer under different donors}
+For recipient $i$, let $\Dset_i$ denote the other entities sharing the same assigned relation but a different answer, and let each $j\in\Dset_i$ supply its prediction-position lookup outputs in both blocks immediately before $W_k$ and $W_v$. Writing $\ell_p(i\leftarrow j,y)$ for the resulting log probability of token $y$ under prompt condition $p$, I score each donor's assigned token $y_j$ against the alternative donors $\Cset_{ij}=\{k\in\Dset_i:y_k\ne y_j\}$ (excluding entities that share the same answer):
+\begin{equation}
+ G_p(i,j)=\ell_p(i\leftarrow j,y_j)
+ -\frac{1}{|\Cset_{ij}|}\sum_{k\in\Cset_{ij}}\ell_p(i\leftarrow k,y_j).
+ \label{eq:G}
+\end{equation}
+Because both sides of Equation~\eqref{eq:G} share the exact recipient text, weights and target token, only the inserted vectors vary while the downstream projections, gates and layers respond naturally in the forward pass. I average $G_p(i,j)$ over donors within each recipient, then over the 50 recipients and across seeds (564 directed pairs per checkpoint and condition, with shared entities across pairs).
+
+\begin{tabblock}{\textbf{Interventions on the original prompts.} $G$ is the mean log probability advantage of the donor associated with the scored answer. The last three columns refer to A3. The margin is the log probability of the recipient's answer minus that of the donor's answer. Log quantities are in nats.}{tab:donor}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{Donor advantage $G$} & Donor top-1 & \multicolumn{2}{c}{Recipient margin}\\
+\cmidrule(lr){2-3}\cmidrule(lr){5-6}
+Depth & Frozen (A2) & Learned (A3) & after swap (\%) & Before & After\\
+\midrule
+\rows{donor}
+\bottomrule
+\end{tabular*}
+\end{tabblock}
+
+\subsection{When a probability shift changes the prediction}
+On the original prompts, the learned-table donor advantage ranges from 1.132 to 3.577 nats across depths, with every one of the 50 recipients showing a positive donor-averaged $G$ in every A3 checkpoint; by contrast, the corresponding A2 means stay near zero between $-0.0008$ and $0.0151$ nats (Table~\ref{tab:donor}).
+
+Whether this log-probability boost actually flips the top prediction depends on how large a margin the recipient starts with. At four layers, the recipient's own answer leads the donor answer by 6.37 nats before intervention and falls to $-0.72$ nats afterwards, placing the donor first in 54.71\% of recipient-weighted substitutions. In the 12-layer model, however, the recipient starts 14.64 nats ahead; despite a 1.880-nat donor gain, it still leads by 10.96 nats after swapping, so the donor ranks first only 0.35\% of the time.
+
+Returning to the Chicago example clarifies why these two numbers can coexist: Equation~\eqref{eq:G} holds the token \emph{Chicago} fixed while varying the donor, whereas the margin holds the donor fixed while pitting \emph{Boston} against \emph{Chicago}.
+
+\lead{Why compare two real sources?} Randomizing a table or inserting arbitrary vectors can shift activation scales across the entire prompt. Comparing two real same-relation donors instead supplies lookup outputs produced on genuine training prefixes while holding completion type fixed, so any generic shift shared across such donors cancels in Equation~\eqref{eq:G}.
+
+\subsection{Which blocks and which keys carry the effect?}
+Repeating the substitution at each insertion block separately, and then for the bigram and trigram heads separately across both blocks, reveals a consistent localization across all 12 A3 checkpoints: the later block always carries the larger effect, and bigram heads always outweigh trigram heads (Table~\ref{tab:parts}).
+
+\begin{tabblock}{\textbf{Component interventions.} Mean $G$ in nats for A3. Each column is a separate intervention. For the first pair I retain both orders, and for the second pair I replace the indicated order at both blocks.}{tab:parts}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrr@{}}
+\toprule
+Depth & Earlier block & Later block & Bigram heads & Trigram heads\\
+\midrule
+\rows{parts}
+\bottomrule
+\end{tabular*}
+\end{tabblock}
+
+At eight layers the later block alone gave 1.310 nats, close to the 1.305 nats obtained by replacing both blocks. For these prompts the bigram already distinguishes the entity, leaving the trigram little extra identity information to supply.
+
+\lead{A check on the table weights.} As a weight-level check on the seven A3 checkpoints at depths 6, 8 and 12, I temporarily exchanged table rows between 24 relation-matched entity pairs (48 entities, preferring similar exposure counts and excluding conflicting rows) and compared the partner's log-probability change against random row swaps in the same heads. Targeted swaps outperformed random controls by 0.577--1.942 nats across all seven models, while placing the partner's answer first in only eight of 336 directed exchanges (paired intervals and restoration checks in Appendix~\ref{sec:checks}).
+
+\section{Context dependence at fixed lookup addresses}\label{sec:context}
+\subsection{Separating the wording from the requested attribute}
+To test how prefix context modulates a fixed lookup, I crossed four relations with four phrasings per relation for each of the 50 recipients: one familiar training template and three new phrasings. All 16 prompts for a given entity reach identical final rows in every head of both Engram blocks, while earlier tokens and the incoming residual state can differ.
+
+For Faelir Procedures, \emph{Job title of Faelir Procedures is} keeps a familiar template but asks for an unassigned attribute, whereas \emph{Place of birth of Faelir Procedures is} asks for the assigned attribute in new words. In both cases I retain the original birth-city donors and score the same city tokens---for instance, still scoring \emph{Chicago} when the prompt asks for a job---to measure how strongly the donor vectors favor their associated token in each context. Averaging over the three alternative attributes or three new phrasings within recipient, I track the within-model contrast
+\begin{equation}
+ D=G_{\text{familiar, other}}-G_{\text{new, assigned}} .
+ \label{eq:d}
+\end{equation}
+Because unassigned attributes have no ground-truth label in this dataset, Equation~\eqref{eq:d} compares intervention sensitivity on a fixed target token rather than judging answer correctness.
+
+\fig{context}{\textbf{A fixed lookup has different effects across prompts.} (a) Mean donor advantage $G$ for the four prompt conditions in A3. (b) Each point is one learned-table checkpoint's difference $D$ from Equation~\eqref{eq:d}. Vertical marks give the means at depths with multiple seeds. All comparisons reuse the same 50 recipients.}{fig:context}
+
+Returning to the four-layer example from Section~\ref{sec:donor}, changing \emph{Birth city of} to \emph{Place of birth of} drops the log probabilities of \emph{Chicago} to $-11.066$ and $-11.064$ under the Chicago and Houston donors, with the model predicting the article \emph{a} in both passes. The same donor vectors that switched the original completion between cities become almost indistinguishable once the prefix is reworded.
+
+This sensitivity holds consistently across entities and scales (Figure~\ref{fig:context}). At eight layers, rewording the question drops mean $G$ from 1.305 to 0.103 nats, whereas switching the attribute while keeping a familiar template preserves an effect of 0.955 nats. Across all 12 A3 checkpoints, $D$ is positive (0.165 to 4.053 nats), and the sign remains intact after matching prompt length within recipient, removing entities with shared answers, or leaving out each relation in turn (Appendix~\ref{sec:checks}).
+
+In the local fixed-batch evaluation, 89--97\% of top-1 predictions on reworded prompts fell outside the answer pool of the queried relation across depths. Of the 127 predictions that fell within the pool, 124 were correct, leaving little empirical separation between answer-type compatibility and successful recall.
+
+\subsection{Ordinary next-token prediction}
+Leaving the lookup untouched tells a parallel story on ordinary next-token accuracy (Table~\ref{tab:rewrite}, evaluated on the same 50 high-exposure entities on both sides). Although A3 reaches 100\% on the original wording at every depth, its mean accuracy across the three address-preserving rewrites falls to 3.6--11.1\%, outperforming A0 only at four layers and trailing A0 at depths 6, 8 and 12.
+
+\begin{tabblock}{\textbf{Top-1 accuracy on the same 50 high-exposure near facts (\%).} Each entity contributes one original prompt and three rewrites of the assigned relation. The separate medium-exposure results appear in Appendix~\ref{sec:checks}.}{tab:rewrite}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrrr@{}}
+\toprule
+& \multicolumn{3}{c}{Original wording} & \multicolumn{3}{c}{New wording}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Depth & A0 & A2 & A3 & A0 & A2 & A3\\
+\midrule
+\rows{high}
+\bottomrule
+\end{tabular*}
+\end{tabblock}
+
+A natural hypothesis is that rewording simply closes the two final gates. Yet copying the original scalar gate values into a separate paraphrase of each fact raised four-layer accuracy only from 3.2\% to 15.2\% (and gates from another same-relation entity yielded 11.6\%), while at depths 6, 8 and 12 the same substitution gave just 2.7\%, 1.3\% and 0\%, respectively. Restoring the final gate scalars alone therefore accounts for little of the accuracy drop.
+
+\section{Discussion}
+\subsection{What is gained by learning a table?}
+If larger tables helped primarily by separating more local $n$-gram collisions, frozen random tables should also improve with size. Instead, expanding the frozen table at six and eight layers shifted mean loss by less than 0.0001 BPB, whereas allowing the entries to learn added 0.00800 and 0.00579 BPB on the same expansions. Although the linear projections $W_k$ and $W_v$ do not grow with table size, the gate, nonlinear convolution and subsequent Transformer layers still provide nonlinear decoding capacity. That capacity proved sufficient for frozen random tables in image generation \citep{wang}; in from-scratch language pretraining, however, enlarging a frozen table produced no measurable validation gain.
+
+These results highlight the gap between freezing a table before training versus after it has already been learned. Transferred frozen memories retain structure acquired by a source model \citep{li,graft}, whereas freezing at random initialization leaves the reader with unstructured keys. Juxtaposed with the image-generation result of \citet{wang}, this contrast raises a focused cross-domain question: how much utility a trainable reader can extract from stable random identifiers under different prediction objectives.
+
+\subsection{Why a hit at the right address can give a weak answer}
+Because Engram's hash function selects rows purely from trailing tokens such as \emph{Procedures is}, it cannot by itself resolve whether the prompt asks for a city or an occupation. Holding the retrieved vectors fixed while varying the prefix isolates how strongly the surrounding computation governs whether those vectors sway the prediction.
+
+Ordinary unmodified predictions provide a noisier view of this interaction. At 12 layers, the learned-table model echoed the original answer on 47.3\% of familiar unassigned-attribute prompts, yet the no-table baseline did so even more often (68.0\%). Repetition of a memorized answer therefore cannot by itself be blamed on the lookup branch; contrasting two real donors on a fixed target token separates the lookup contribution even when the backbone heavily favors its default completion.
+
+\subsection{Limitations}
+Several boundaries frame these findings. First, all comparisons hold the backbone fixed: A2 and A3 match total parameter count, but A3 updates more parameters, and enlarging a table simultaneously changes hash collisions and occupancy. Comparing against a larger dense backbone at matched compute addresses a distinct allocation question. Depth, width, relative table budget and token counts also co-vary across the four scales, and depth 12 uses a single seed; the reported intervals capture variation over the stated sampling units rather than across corpora or template banks. For the convolution comparison, every paired interval for B3$-$A3 excluded zero whereas every interval for the residual C3$-$A3 gap included zero, so the present runs clearly establish the cost of removing the branch while leaving the incremental gain of cross-position mixing over a width-one kernel unresolved.
+
+Second, the prompt-familiarity contrast is exploratory and rests on the same 50 single-attribute entities with rare trailing tokens, where phrasing familiarity co-varies with lexical and syntactic form. Moreover, the ordering in Figure~\ref{fig:context}b reversed under the separate answer-only continuation regime in Appendix~\ref{sec:cont}. Finally, the later Engram insertion coincides with the layer whose output the nanochat backbone subtracts before final normalization, and the component interventions measure separate, potentially nonadditive effects without quantifying what fraction of general-text BPB gain stems from factual associations.
+
+\section{Conclusion}
+In these from-scratch language models, extra conditional-memory capacity paid off only when the table entries could learn, and the learned vectors selectively favored the specific answers tied to their source entities. Yet rewording a prompt could leave every final lookup address intact while substantially reducing that contribution. For a memory system with deterministic addressing, I would therefore evaluate retrieval twice: first by tracing which rows were read, and then by measuring what those rows actually contributed to the answer.

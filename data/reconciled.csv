@@ -1,0 +1,16 @@
+file,rows,columns
+lm_by_seed.csv,182,12
+net_specificity.csv,69,15
+templates.csv,1728,11
+gates.csv,12,8
+original_row_swaps.csv,7,15
+crossed_checks.csv,36,13
+crossed_recipients.csv,28800,17
+crossed_by_depth.csv,48,12
+crossed_sensitivity.csv,60,8
+fixed_native.csv,9600,8
+fixed_models.csv,288,14
+fixed_recipients.csv,14400,7
+fixed_checks.csv,24,11
+robustness.csv,48,11
+permutation.csv,68,8

@@ -1,0 +1,86 @@
+\clearpage
+\setcounter{table}{0}
+\section{Factual contrasts and intervention checks}\label{sec:checks}
+\suppressfloats[t]
+\subsection{Analysis plan and the original interaction}
+The local analysis plan was recorded after a partial preview of seed 42 and before results for seeds 43--46. The repository records the plan and its width-one amendment at revisions \texttt{872c9db} and \texttt{7767532}. The plan included the small-table comparison and a table-size sweep. The later prompt interventions were exploratory.
+
+For format $f$ and exposure group $b$, let $\Delta_{f,b}$ be the mean difference in log probability of the correct token between A3 and A2. Subtracting two comparisons against A0 cancels that common baseline. I first centered the difference on unexposed facts of the same format and then compared formats,
+\begin{equation}
+ N_{f,b}=\Delta_{f,b}-\Delta_{f,0},\qquad S_b=N_{\mathrm{near},b}-N_{\mathrm{far},b}.
+\end{equation}
+I used 10,000 paired bootstrap draws (seed 20261126). Each draw resampled seeds and independently resampled facts within each format and exposure cell. Resampled seeds were shared across cells and resampled facts were shared across arms and seeds within a cell. The reported percentiles are 2.5 and 97.5, without adjustment for multiple comparisons. Only items vary at depth 12.
+
+\begin{tabblock}{\textbf{Medium-exposure interaction in nats.} The first row is the initial test. The series use the same entities and seed IDs with different microbatches. Intervals refer to $S_b$.}{tab:specificity}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule Series & Depth & $\rho$ & Near net & Far net & $S_b$ & 95\% interval\\
+\midrule\rows{specificity}\bottomrule
+\end{tabular*}
+\end{tabblock}
+
+At the original budget the medium-exposure interaction was 0.112 nats for A3 against A0 ($[-0.524,0.790]$) and $-0.399$ for B3 against B2 ($[-1.262,0.487]$). The secondary high-exposure comparisons gave 0.012 nats for A3 against A2 ($[-0.684,0.744]$) and $-0.412$ for B3 against B2 ($[-1.111,0.328]$). None of the three original hypotheses met its full decision criteria. The account based on learned entries required the direct factual contrasts to exclude zero. The two alternatives required substantial recovery of the loss reduction by the frozen table.
+
+\begin{tabblock}{\textbf{Medium exposure, original wording.} Top-1 accuracy (\%) for 50 near items per model in the second series. These items are disjoint from the high-exposure set in Table~\ref{tab:rewrite}.}{tab:medium}
+\begin{tabular*}{.77\linewidth}{@{\extracolsep{\fill}}rrrr@{}}
+\toprule Depth & A0 & A2 & A3\\
+\midrule\rows{medium}\bottomrule
+\end{tabular*}
+\end{tabblock}
+
+\clearpage
+\subsection{What changes under each prompt?}
+\begin{tabblock}{\textbf{Numerical values for Figure~\ref{fig:context}.} The four $G$ columns are for learned tables. $D$ is the familiar-other minus new-assigned contrast in nats. Recipients comprise 13 birth cities, 13 occupations, 12 materials and 12 research fields.}{tab:cells}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrrr@{}}
+\toprule &\multicolumn{2}{c}{Familiar $G$} &\multicolumn{2}{c}{New $G$} & \multicolumn{2}{c}{Difference $D$}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Depth & Assigned & Other & Assigned & Other & A3 & A2\\
+\midrule\rows{cross}\bottomrule
+\end{tabular*}
+\end{tabblock}
+
+For length matching I retained pairs of prompts with the same token count within recipient. Every recipient contributed, and model means for $D$ ranged from 0.20 to 3.97 nats. The sign was also preserved when removing items with shared answers or omitting each source relation in turn.
+
+For a separate permutation check, I used the 38 recipients whose answers occurred once. Within each relation I split ordered entity IDs into two alternating halves, used one half as donors and the other as recipients, then reversed roles. I permuted the donor-to-answer mapping within relation and half 20,000 times, sharing each permutation across recipients, prompts and checkpoints. Averaging first across seeds and then equally across depths gave $D=1.211$ nats for A3 and $-0.00088$ for A2. The central 95\% of the permutation distributions were $[-0.230,0.281]$ and $[-0.00454,0.00432]$, respectively. These are reference ranges under exchangeable labels within each split. The split and statistic reuse the original observations.
+
+\subsection{Gate substitution and numerical agreement}
+\begin{tabblock}{\textbf{Accuracy under gate substitution (\%).} A3 on the same 50 high-exposure near items. The first three columns use the separate paraphrase set. Gates come from the original question for the same entity or another entity of the same relation. The last column shows the reverse substitution.}{tab:gates}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrr@{}}
+\toprule Depth & No swap & Same entity & Other entity & Original with paraphrase gates\\
+\midrule\rows{gates}\bottomrule
+\end{tabular*}
+\end{tabblock}
+
+Local activation replacement used BF16 with batches of 32 padded to 13 tokens. Replacing vectors with their own values reproduced logits exactly. The local and cloud evaluations disagreed on the correctness of the top prediction in 19 of 9,000 overlapping cases for the crossed prompts and 12 of 7,200 for the component tests. Local A3 rewrite accuracies were 10.9\%, 3.1\%, 3.8\% and 7.3\%, compared with 11.1\%, 3.6\%, 3.8\% and 7.3\% in Table~\ref{tab:rewrite}. I compute all intervention differences within the same evaluation.
+
+The initial evaluation selected the first index returned by \texttt{topk} and computed rank from the number of strictly larger logits. Among 128,800 predictions, 141 had rank one without selection (116 original, 25 paraphrased). The supplemental probes used \texttt{argmax}. I retain the top token selected by each evaluation.
+
+\clearpage
+\subsection{Temporary row exchanges}
+I formed 24 pairs of entities in each checkpoint. I excluded pairs in which the selected rows could affect the partner's prompt at another position. For each direction I contrasted the change in the partner answer's log probability after a targeted exchange with its change under random row exchange. The random rows came from the same heads and avoided both prompts and 32 unrelated controls. I did not match training frequency or vector norm.
+
+\begin{tabblock}{\textbf{Partner log probability under targeted versus random exchanges.} Each estimate is in nats. The last column counts directed exchanges in which the partner answer became the top prediction.}{tab:swaps}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrr@{}}
+\toprule Depth & Seed & Targeted $-$ random & 95\% interval & Partner first / 48\\
+\midrule\rows{swaps}\bottomrule
+\end{tabular*}
+\end{tabblock}
+
+I averaged the two directions before bootstrapping 24 pairs 10,000 times within each model. The intervals describe variation across pairs for a fixed checkpoint. Each record includes 360 restoration checks. Table checksums matched before and after the procedure for all seven models.
+
+\subsection{Reproducing the example in Figure~\ref{fig:method}}
+The recipient has fact ID 0, with Boston assigned as token 11482. The Chicago and Houston donors have IDs 8 and 16 and answer tokens 11560 and 23027. In the stored four-layer A3 scores for seed 42, the first two eligible donors for recipient 0 are these two entities. I read the column corresponding to Chicago in both rows. The same column and rows apply after the change of wording.
+
+\begin{tabblock}{\textbf{One recipient, two donors.} Each cell gives the log probability of Chicago and the top token after inserting the indicated source. The first three words of the original prompt are replaced by four words in the rewrite. Both prefixes have nine tokens before the beginning-of-sequence token is added.}{tab:worked}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrlrl@{}}
+\toprule
+&\multicolumn{2}{c}{Chicago donor} & \multicolumn{2}{c}{Houston donor}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Prefix before the entity & Log prob. & Top token & Log prob. & Top token\\
+\midrule
+Birth city of & $-1.718$ & Chicago & $-5.255$ & Houston\\
+Place of birth of & $-11.066$ & a & $-11.064$ & a\\
+\bottomrule
+\end{tabular*}
+\end{tabblock}
+
+The final three token IDs are 335, 30642 and 306 in both prompts. Token 257 decodes to a space followed by the article \emph{a}. This example uses a single comparison donor to illustrate the calculation. Equation~\eqref{eq:G} averages over all eligible alternative donors whose answer differs from the scored token.

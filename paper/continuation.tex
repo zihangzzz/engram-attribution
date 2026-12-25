@@ -1,0 +1,22 @@
+\clearpage
+\setcounter{table}{0}
+\section{A change of training regime}\label{sec:cont}
+\suppressfloats[t]
+\subsection{Two cities per entity}
+I examined the single-attribute restriction in a separate continuation study. Starting from 18 four- and six-layer checkpoints, I used three new lists. Each list assigned a birth city, a different city of residence, an occupation and a field of study to each of 64 entities. Both city relations drew from the same 16 cities. Each list also contained 128 single-attribute entities, 64 of them with a city assignment. Each question had 11 tokens including the beginning-of-sequence token. The final three tokens stayed fixed within entity.
+
+The 72 continuations crossed two depths, three initial seeds, three lists and four conditions. A3F started from the same weights as A3 but froze its learned entries during continuation. I rotated the held-out wording across lists and seeds. The nine cells per condition at each depth reuse both initial weights and examples.
+
+I trained each model for 192 updates with 128 examples per update and 64 presentations per fact, supervising only the answer token. Training used no interleaved general text. Single-attribute entities had the same exposure per fact and one quarter as many presentations per person. I used AdamW with coefficients $(0.9,0.95)$, zero weight decay and gradient norm clipping at 1. Learning rates were 0.0015 for the backbone, 0.045 for token and value embeddings, 0.002 for output weights and 0.4 for trainable lookup rows. I evaluated the final update.
+
+\subsection{Results}
+For each direction I fixed the target city and compared a familiar question about the other city with a held-out wording asking about the target city. Donors matched the recipient's training phrasing and attribute count. The recipient, donor and alternative donor had pairwise disjoint sets of cities. Each four-attribute entity now had a correct answer to the other question.
+
+\begin{tabblock}{\textbf{Continuation results.} Accuracy (\%) on held-out wordings for the four-attribute entities is shown per city question and per entity with both answers correct. The last two columns give $D$ in nats. A0 has no lookup to replace.}{tab:continuation}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rlrrrr@{}}
+\toprule Depth & Arm & City accuracy & Both correct & Four attributes $D$ & One attribute $D$\\
+\midrule\rows{continuation}\bottomrule
+\end{tabular*}
+\end{tabblock}
+
+All 18 four-attribute A3 cells gave a negative $D$. At six layers, the model with a learned table answered both held-out questions correctly for 36.5\% of entities, compared with 76.4\% for A0. The single-attribute A3 controls also failed to recover the positive mean contrast of Section~\ref{sec:context}. Because the loss, data mixture, exposure schedule and templates all changed, the reversal cannot be attributed specifically to adding a second city.

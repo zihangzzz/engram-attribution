@@ -1,0 +1,125 @@
+\fig{intervention}{\textbf{Two comparisons at the prediction position.} (a) Three prompts for the same recipient. Dots separate tokens and leading spaces are omitted. The tokenizer splits \emph{Faelir} into \emph{F}, \emph{ael} and \emph{ir}, leaving both final $n$-gram keys identical across prompts. (b) For a given prompt I substitute a donor's concatenated lookup output $e$ at each of the two Engram blocks. The recipient's state $h_t$ enters the gate, while the short convolution also uses earlier gated values; I score the same target token under each substitution.}{fig:method}
+
+I address these two questions with complementary interventions. Across training runs I vary which parts of the lookup branch can update, initializing learned and frozen tables from identical entries. Within each trained checkpoint I hold the prompt fixed and substitute one entity's lookup vectors for another's. The choice of control is critical here: any perturbation that merely weakens \emph{Boston} could raise the probability of \emph{Chicago}. I therefore score \emph{Chicago} twice, once after inserting vectors from an entity born in Chicago and once after inserting vectors from an entity born in another city.
+
+\lead{Four findings.} First, the return to memory capacity depends on learning. At six layers, expanding the table budget from 0.35 to 8 times the Transformer block parameters reduced held-out loss by 0.00808 bits per byte with learned entries, compared with only 0.00008 with frozen entries; an analogous expansion at eight layers produced the same pattern.
+
+Second, learned lookup vectors selectively favor their source entities' assigned answers, even when they rarely change the model's top choice to that answer. Across all 12 learned-table checkpoints, every one of the 50 recipients showed a positive donor-averaged log-probability advantage (versus near zero for frozen tables), concentrated in the later Engram block and bigram heads; yet substitutions that ranked the donor's answer first fell from 54.71\% at four layers to 0.35\% at 12 layers as the backbone's initial margin widened.
+
+Third, the same retrieved vectors exert different effects on the same answer as the prompt prefix changes. At four layers, the donor advantage averages 3.50 nats under a familiar template asking about an unassigned attribute, versus 1.06 nats under a new wording of the assigned attribute, and all 12 learned-table models share this ordering. Because I formulated this prompt contrast after examining the data, I treat it as exploratory and report the original, inconclusive specificity test separately.
+
+Fourth, as a secondary architectural check, a width-one kernel recovers 60--93\% of the loss incurred by deleting the short convolution. Because a pointwise kernel preserves the normalized nonlinear path without mixing across positions, this control narrows how much of the deletion penalty can be attributed to temporal context.
+
+Together, the training and inference results separate two practical questions: whether a lookup table must be trainable rather than a fixed bank of identifiers, and why confirming that a prompt hits the intended rows does not guarantee that the model will actually use them.
+
+\section{Related work}
+\lead{Addressing and capacity.} Product-key memories retrieve entries by searching a learned key space \citep{lample}, and recent work scales trainable key-value memory layers to much larger pretraining budgets \citep{berges}. Over-encoding instead adds embeddings indexed by local token sequences directly at the Transformer input \citep{huang}. Engram moves this lookup inside the network: local token sequences determine the address, while a context-dependent gate regulates how much of the retrieved value enters the residual stream \citep{engram}. Unlike the original Engram study, which varies the allocation between conditional computation and memory at fixed total size, I hold the backbone fixed and compare tables with identical row counts under different update rules.
+
+\lead{Which part of the lookup must learn?} In autoregressive image generation, \citet{wang} trained a model from scratch with a frozen Gaussian table and observed little drop in sample quality relative to a learned table, motivating my frozen-random control. A separate line of work trains readers for tables that already encode structure: \citet{graft} build offline memory from another model's hidden states, while \citet{li} transfer learned memory across backbones and show that reader training governs how effectively that memory is extracted. A frozen table can therefore mean either unstructured random identifiers or pre-acquired knowledge. My study starts from random initialization and tests what joint optimization of the entries adds during language model pretraining.
+
+\lead{Writing and reading facts.} Synthetic biographies allow tight control over fact exposure and phrasing diversity \citep{physics}, while hidden-state interventions test how individual predictions depend on specific internal components \citep{rome,patching}. Within conditional memory, \citet{cai} disable selected updates after editing a model, and \citet{gao} contrast row-only writes with joint updates to rows and projections, distinguishing trained completions from reformulated questions. Here I examine associations acquired during the original pretraining stream, swapping lookup outputs before projection so two real sources can be compared without fitting an edit or altering the prompt.
+
+\lead{Repetition.} \citet{forking} show that replaying training data can trigger sharp validation-loss spikes at epoch boundaries in models equipped with $n$-gram memory. All runs in my study finish within the first pass over the general corpus, with repetition varied solely through a small, controlled inventory of interleaved synthetic facts.
+
+\section{Experimental design}
+\subsection{A trainable reader with a fixed address function}
+I use a modified \href{https://github.com/karpathy/nanochat}{\textit{nanochat}} decoder. At two blocks, just before attention, separate sets of hash heads read normalized token bigrams and trigrams. Write $e_t$ for the concatenated lookup outputs in one block and $h_t$ for its incoming residual state. The reader forms a key $k_t=W_k e_t$ and a value $v_t=W_v e_t$. With $N$ denoting RMS normalization and $d$ the hidden width, the scalar gate and the residual update are
+\begin{align}
+ s_t &= \langle N(h_t),N(k_t)\rangle/\sqrt d,\qquad
+ \alpha_t = \sigma\!\left(\operatorname{sgn}(s_t)\sqrt{\max(|s_t|,10^{-6})}\right),\label{eq:gate}\\
+ u_t &= \alpha_t v_t,\qquad
+ h'_t = h_t + u_t + \operatorname{SiLU}\!\left(\operatorname{Conv}(N(u))_t\right).\label{eq:reader}
+\end{align}
+The convolution is causal and depthwise, with dilation three, while the direct path still carries $u_t$ when the convolution is removed.
+
+\begin{tabblock}{\textbf{Principal training conditions.} A2 and A3 have identical table initialization within all 38 matched pairs across the two series. The reader includes both projections and the gate.}{tab:design}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllll@{}}
+\toprule
+Arm & Lookup entries & Reader & Kernel width & Positions mixed\\
+\midrule
+A0 & Absent & Absent & --- & --- \\
+A2 & Frozen Gaussian & Trained & 4 & Yes\\
+A3 & Learned & Trained & 4 & Yes\\
+B3 & Learned & Trained & Removed & No\\
+C3 & Learned & Trained & 1 & No\\
+\bottomrule
+\end{tabular*}
+\end{tabblock}
+
+\subsection{Training series and loss measurement}
+I trained 161 models from scratch on the shuffled \href{https://huggingface.co/datasets/karpathy/climbmix-400b-shuffle}{ClimbMix} release with a 32,768-token vocabulary and context length 2,048. The first series comprised 80 four-layer runs varying both the reader and the table budget $\rho$, defined as the nominal ratio of table parameters to Transformer block parameters. The second series of 81 runs spanned four depths, with main $(\mathrm{depth},\rho)$ pairs $(4,16)$, $(6,8)$, $(8,4)$ and $(12,2)$ run across five, three, three and one seeds, respectively; depths 6 and 8 also include the small table at $\rho=0.35$ (full allocation in Appendix~\ref{sec:train}).
+
+Within each series and depth, runs are paired by random seed and matched in training tokens. A2 and A3 share identical parameter counts and lookup operations, differing only in whether the table entries update (A3) or remain frozen at initialization while the reader and backbone train (A2); comparing against A0 measures the net effect of adding the branch to the backbone.
+
+I measure held-out loss in bits per byte (BPB), pooling negative log likelihood over positive-byte targets and normalizing by valid bytes and $\ln 2$. First-series estimates use the original validation window, whereas second-series estimates pool four further non-overlapping windows of 262,144 tokens from the same validation shard within each run before comparing across seeds.
+
+\subsection{Synthetic facts and the planned test}
+I generated 400 fictitious entities, each carrying a distinct infrequent final token and a single-token value for birth city, occupation, traded material or field of research. Statements were interleaved with the training corpus in four groups of 100 facts scheduled for 0, 4, 16 or 64 presentations split evenly across two templates, with evaluation scoring the first template up to the answer and exact exposure counts recovered from the packed stream (Appendix~\ref{sec:train}).
+
+Half of each group places one token between the entity and answer (\emph{near}), so the final bigram uniquely identifies the entity, while the other half introduces a five-to-seven-token gap (\emph{far}) whose trailing keys---such as \emph{city of} in \emph{Orinthor Johann was born in the city of}---are shared across many entities. My original analysis plan tested whether learning the entries benefited near facts more than far facts after subtracting the corresponding shifts on unexposed items. At the initially specified four-layer small-table budget ($\rho=0.35$), this medium-exposure interaction was 0.217 nats (95\% bootstrap interval $[-0.555,1.041]$). Across all 10 configurations spanning both series, three second-series settings at depths 4 and 6 excluded zero (1.307--1.844 nats; Table~\ref{tab:specificity}), whereas the local series and deeper runs crossed zero, leaving the original decision criteria unmet overall. Because near and far items also differ in wording and entities, I subsequently designed a within-prompt intervention that varies only the source of the lookup vectors (Section~\ref{sec:donor}).
+
+\section{What learning the table adds}
+\subsection{Held-out loss}
+The learned table lowered held-out loss in every matched comparison: A3 outperformed both A0 and A2 in all 12 triples on each of the four validation windows. Although A2 edged out A0 on a single seed at four layers and one at six layers, its mean loss remained slightly above A0 at all four depths (Table~\ref{tab:loss}).
+
+\begin{tabblock}{\textbf{Held-out loss and paired gains.} Arm means are in BPB. Differences and their 95\% paired $t$ intervals are in $10^{-3}$ BPB. Positive differences favor A3. The 12-layer configuration has one seed.}{tab:loss}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrrrrr@{}}
+\toprule
+ & & \multicolumn{3}{c}{Loss (BPB)} & \multicolumn{2}{c}{A0 $-$ A3} & \multicolumn{2}{c}{A2 $-$ A3}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+Depth & $n$ & A0 & A2 & A3 & Gain & 95\% interval & Gain & 95\% interval\\
+\midrule
+\rows{loss}
+\bottomrule
+\end{tabular*}
+\end{tabblock}
+
+\fig{loss}{\textbf{Returns to table size and variation across training runs.} (a) Five-seed means in the first series on the original window. Each budget uses the same no-table reference. (b) Each point represents a paired difference on the four additional windows in the second series. Short bars mark means where there are multiple seeds.}{fig:loss}
+
+\subsection{Capacity and trainability}
+The first series shows why a single table size gives an incomplete account. At $\rho=0.35$, learning the table improved on A0 by 0.00368 BPB, below the prespecified threshold of 0.00756 for interpreting a recovery fraction. As the ratio increased to 1, 4 and 16, the gains grew to 0.00622, 0.01072 and 0.01611 BPB. The frozen table remained below zero in mean gain at every size (Figure~\ref{fig:loss}a).
+
+The six- and eight-layer runs each form a $2\times2$ comparison of capacity and trainability. Let $\Lset_{a,s}(r)$ be the held-out BPB of arm $a$ at table ratio $r$ and seed $s$. I compute the reduction from enlarging the table within each arm, then take their difference,
+\begin{equation}
+ \delta_s=\big[\Lset_{\mathrm{A3},s}(r_S)-\Lset_{\mathrm{A3},s}(r_L)\big]
+          -\big[\Lset_{\mathrm{A2},s}(r_S)-\Lset_{\mathrm{A2},s}(r_L)\big].
+ \label{eq:size}
+\end{equation}
+Here $r_S=0.35$ and $r_L$ is the larger budget at that depth, so the baseline A0 cancels and the interaction relies strictly on the four tabled runs per seed.
+
+\begin{tabblock}{\textbf{Capacity by trainability.} Each arm column gives the loss reduction from increasing table size. The interaction in Equation~\eqref{eq:size} is paired within seed ($n=3$ at each depth). All effects are in $10^{-3}$ BPB.}{tab:size}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rcrrrr@{}}
+\toprule
+Depth & Budget & Frozen (A2) & Learned (A3) & $\bar\delta$ & 95\% interval\\
+\midrule
+\rows{interaction}
+\bottomrule
+\end{tabular*}
+\end{tabblock}
+
+Enlarging the table at six layers lowered loss by 0.00808 BPB when entries were trainable, versus 0.00008 BPB when frozen; at eight layers the corresponding reductions were 0.00584 and 0.00005 BPB, with all six within-seed interactions positive (Table~\ref{tab:size}). Although a larger table gives both arms equally more room to separate local token sequences, nearly all of the observed loss reduction accrued to the arm that could update its entries.
+
+\subsection{What the short convolution contributes}
+Removing the convolution in Equation~\eqref{eq:reader} alters several ingredients simultaneously: it drops the normalization of $u$, the per-channel weights and the SiLU nonlinearity alongside access to earlier positions, and it also removes a second zero-initialized path optimized by AdamW rather than Muon. To isolate the extra value of mixing across token positions, I kept the entire path intact and narrowed the kernel width to one.
+
+\begin{tabblock}{\textbf{Removing or shortening the convolution.} Loss penalties relative to width four in $10^{-3}$ BPB, with 95\% paired intervals. The fraction recovered is $(\overline{\Lset}_{B3}-\overline{\Lset}_{C3})/(\overline{\Lset}_{B3}-\overline{\Lset}_{A3})$.}{tab:conv}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{Removed (B3 $-$ A3)} & \multicolumn{2}{c}{Width one (C3 $-$ A3)} & Recovered\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Depth & Penalty & 95\% interval & Penalty & 95\% interval & by C3\\
+\midrule
+\rows{conv}
+\bottomrule
+\end{tabular*}
+\end{tabblock}
+
+At six layers, deleting the branch cost 0.00173 BPB, of which the width-one kernel recovered 0.00146 BPB (Table~\ref{tab:conv}). Across all three depths, width one recovered 59.9--93.4\% of the deletion penalty, while every paired interval for the residual width-four advantage included zero. Most of the loss incurred by removing the branch is therefore captured by the pointwise nonlinear path alone.
+
+\section{Which answer does a lookup favor?}\label{sec:donor}
+\subsection{A matched intervention}
+To probe how individual lookups shape specific predictions, I turn to the 50 high-exposure near facts in a post hoc analysis. On their original prompts, every A3 checkpoint already achieved 100\% accuracy, a ceiling where even substantial probability shifts can leave top-1 predictions unchanged.
+
+Consider the three birth-city assignments in Figure~\ref{fig:method}, where the recipient Faelir Procedures is paired with Boston. Keeping that prompt fixed, I substitute the final lookup outputs from Vorom Photograph (Chicago) and separately from Mavos Ticks (Houston), scoring \emph{Chicago} in both passes. In the four-layer A3 model (seed 42), which originally predicts \emph{Boston}, the two substitutions flip the top prediction to \emph{Chicago} and \emph{Houston}, moving the log probability of \emph{Chicago} from $-5.255$ under the Houston donor to $-1.718$ under the Chicago donor.
+

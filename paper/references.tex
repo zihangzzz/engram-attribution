@@ -1,0 +1,72 @@
+\phantomsection\pdfbookmark[1]{References}{refpage}
+\begingroup
+\small\raggedright
+\begin{thebibliography}{99}
+\bibitem[Allen-Zhu and Li(2024)]{physics}
+Zeyuan Allen-Zhu and Yuanzhi Li. 2024.
+Physics of Language Models: Part 3.1, Knowledge Storage and Extraction.
+\arx{2309.14316v3}.
+
+\bibitem[Berges et~al.(2024)]{berges}
+Vincent-Pierre Berges, Barlas O\u{g}uz, Daniel Haziza, Wen-tau Yih, Luke Zettlemoyer, and Gargi Ghosh. 2024.
+Memory Layers at Scale.
+\arx{2412.09764}.
+
+\bibitem[Cai et~al.(2026)]{cai}
+Hongru Cai, Ran Wei, Wenjie Wang, Chengfa Wu, Ning Song, Yongqi Li, and Wenjie Li. 2026.
+EngramEdit: Decoupled Knowledge Updates in LLMs through Conditional Memory.
+\arx{2610.10533}.
+
+\bibitem[R.~Cheng et~al.(2026)]{graft}
+Runxi Cheng, Yuchen Guan, Yongxian Wei, Qianpu Sun, Qixiu Li, Sinan Du, Feng Xiong, Chun Yuan, Yan Lu, and Yeyun Gong. 2026.
+Memory Grafting: Scaling Language Model Pre-training via Offline Conditional Memory.
+\arx{2605.20948}.
+
+\bibitem[X.~Cheng et~al.(2026)]{engram}
+Xin Cheng, Rui Tian, Wangding Zeng, Damai Dai, Qinyu Chen, Bingxuan Wang, Zhenda Xie, Kezhao Huang, Xingkai Yu, Chengqi Deng, et~al. 2026.
+Conditional Memory via Scalable Lookup: A New Axis of Sparsity for Large Language Models.
+\arx{2601.07372v2}.
+
+\bibitem[Gao et~al.(2026)]{gao}
+Wei Gao, Cheng Tian, Duan Yang, and Jianqing Yin. 2026.
+Writability and the Pathway: A Controlled Study of Knowledge Injection into Addressed Memory.
+\arx{2610.21553}.
+
+\bibitem[Heimersheim and Nanda(2024)]{patching}
+Stefan Heimersheim and Neel Nanda. 2024.
+How to use and interpret activation patching.
+\arx{2404.15255}.
+
+\bibitem[Huang et~al.(2025)]{huang}
+Hongzhi Huang, Defa Zhu, Banggu Wu, Yutao Zeng, Ya Wang, Qiyang Min, and Xun Zhou. 2025.
+Over-Tokenized Transformer: Vocabulary is Generally Worth Scaling.
+\arx{2501.16975}.
+
+\bibitem[Lample et~al.(2019)]{lample}
+Guillaume Lample, Alexandre Sablayrolles, Marc'Aurelio Ranzato, Ludovic Denoyer, and Herv\'e J\'egou. 2019.
+Large Memory Layers with Product Keys.
+\arx{1907.05242}.
+
+\bibitem[Li et~al.(2026)]{li}
+Mingyuan Li, Guangsheng Yu, Xu Wang, and Shaoxiong Ji. 2026.
+Frozen Memory Is Not Enough: Rethinking External Memory as Extraction.
+\arx{2608.17050v6}.
+
+\bibitem[Meng et~al.(2022)]{rome}
+Kevin Meng, David Bau, Alex Andonian, and Yonatan Belinkov. 2022.
+Locating and Editing Factual Associations in GPT. \emph{NeurIPS}. \arx{2202.05262}.
+
+\bibitem[Wang et~al.(2026)]{wang}
+Jinghao Wang, Qiyuan He, Chunbin Gu, and Pheng-Ann Heng. 2026.
+Does Engram Do Memory Retrieval in Autoregressive Image Generation?
+\arx{2605.13179}.
+
+\bibitem[Yu et~al.(2026)]{forking}
+Shanbin Yu, Shaoyang Guo, Haoran Zhao, Danni Yu, and Ziming Liu. 2026.
+Forking: Sudden Overfitting Under Replay.
+\arx{2610.00394}.
+\end{thebibliography}
+\endgroup
+
+\section*{Data and code}
+{\small Code and replication data are at \href{https://github.com/zihangzzz/engram-attribution}{\texttt{github.com/zihangzzz/engram-attribution}}. The archive contains the run inventory, per-seed measurements, paired estimates, figure sources and candidate log probabilities for the 36 checkpoints in the crossed prompt analysis, along with a NumPy script that reconstructs the donor comparisons, rewrite answer-pool counts and unmodified top-1 rates directly from saved scores. The underlying pretraining corpus and full model checkpoints are archived separately (available on request via \texttt{\href{mailto:zhaozihang.behappy@gmail.com}{zhaozihang.behappy@gmail.com}}). I used a modified version of Andrej Karpathy's \href{https://github.com/karpathy/nanochat}{nanochat} and the \href{https://huggingface.co/datasets/karpathy/climbmix-400b-shuffle}{shuffled ClimbMix release}; the archived supplementary evaluations record source revision \texttt{50857fd}.\par}
